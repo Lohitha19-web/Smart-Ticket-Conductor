@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Ticket - Smart Ticket Conductor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Smart Ticket Conductor</h1>
+            <nav>
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('admin_login') }}" class="admin-btn">Admin Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="ticket-section">
+            <h2>Your Digital Ticket</h2>
+            
+            <div class="ticket-card">
+                <div class="ticket-header">
+                    <h3>Smart Ticket</h3>
+                    <p class="ticket-id">ID: {{ user.ticket_id[:8] }}</p>
+                </div>
+                
+                <div class="ticket-body">
+                    <div class="ticket-user-info">
+                        <div class="user-photo">
+                            <img src="{{ url_for('static', filename='uploads/' + user.user_photo) }}" alt="{{ user.name }}">
+                        </div>
+                        <div class="user-details">
+                            <p><strong>Name:</strong> {{ user.name }}</p>
+                            <p><strong>Phone:</strong> {{ user.phone }}</p>
+                            {% if user.email %}
+                            <p><strong>Email:</strong> {{ user.email }}</p>
+                            {% endif %}
+                            <p><strong>Aadhar:</strong> XXXX-XXXX-{{ user.aadhar_number[-4:] }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="ticket-qr">
+                        <img src="data:image/png;base64,{{ qr_img }}" alt="Ticket QR Code">
+                        <p>Scan this QR code for entry</p>
+                    </div>
+                </div>
+                
+                <div class="ticket-footer">
+                    <p>Issued on: {{ user.created_at.strftime('%d %b %Y, %H:%M') }}</p>
+                    <p>This ticket is non-transferable</p>
+                </div>
+            </div>
+            
+            <div class="ticket-actions">
+                <button class="btn primary-btn" onclick="window.print()">Print Ticket</button>
+                <a href="{{ url_for('index') }}" class="btn secondary-btn">Back to Home</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Smart Ticket Conductor. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

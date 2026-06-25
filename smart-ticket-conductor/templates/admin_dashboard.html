@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Ticket Conductor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Smart Ticket Conductor</h1>
+            <nav>
+                <a href="{{ url_for('admin_logout') }}">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="admin-dashboard">
+            <h2>Admin Dashboard</h2>
+            
+            <div class="admin-info">
+                <h3>Vehicle Information</h3>
+                <p><strong>Vehicle Number:</strong> {{ admin.vehicle_number }}</p>
+                <p><strong>Route:</strong> {{ admin.start_location }} to {{ admin.end_location }}</p>
+            </div>
+            
+            <div class="stats-card">
+                <div class="stat">
+                    <h3>Total Entries</h3>
+                    <p class="stat-value" id="entry-count">{{ entry_count }}</p>
+                </div>
+            </div>
+            
+            <div class="admin-actions">
+                <a href="{{ url_for('admin_scan') }}" class="btn primary-btn">
+                    <span class="icon">📷</span> Scan QR Code
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Smart Ticket Conductor. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Periodically update entry count
+        function updateEntryCount() {
+            fetch('/api/entry-count')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('entry-count').textContent = data.count;
+                    }
+                })
+                .catch(error => console.error('Error fetching entry count:', error));
+        }
+        
+        // Update every 30 seconds
+        setInterval(updateEntryCount, 30000);
+    </script>
+</body>
+</html>
+

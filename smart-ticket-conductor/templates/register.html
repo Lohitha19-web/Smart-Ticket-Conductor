@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Smart Ticket Conductor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Smart Ticket Conductor</h1>
+            <nav>
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('admin_login') }}" class="admin-btn">Admin Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="form-section">
+            <h2>Register for a Ticket</h2>
+            
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for message in messages %}
+                            <div class="flash-message">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <form action="{{ url_for('register') }}" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email (Optional)</label>
+                    <input type="email" id="email" name="email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="aadhar_number">Aadhar Number *</label>
+                    <input type="text" id="aadhar_number" name="aadhar_number" pattern="[0-9]{12}" title="Please enter a valid 12-digit Aadhar number" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="aadhar_photo">Aadhar Card Photo *</label>
+                    <input type="file" id="aadhar_photo" name="aadhar_photo" accept="image/*" required>
+                    <div class="preview" id="aadhar-preview"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user_photo">Your Photo *</label>
+                    <input type="file" id="user_photo" name="user_photo" accept="image/*" required>
+                    <div class="preview" id="user-preview"></div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn primary-btn">Register</button>
+                    <button type="reset" class="btn secondary-btn">Reset</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Smart Ticket Conductor. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Preview images before upload
+        document.getElementById('aadhar_photo').addEventListener('change', function(e) {
+            const preview = document.getElementById('aadhar-preview');
+            preview.innerHTML = '';
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    preview.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('user_photo').addEventListener('change', function(e) {
+            const preview = document.getElementById('user-preview');
+            preview.innerHTML = '';
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    preview.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Ticket Conductor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Smart Ticket Conductor</h1>
+            <nav>
+                <a href="{{ url_for('admin_login') }}" class="admin-btn">Admin Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-content">
+                <h2>Welcome to Smart Ticket Conductor</h2>
+                <p>Register to get your digital ticket with QR code for easy verification.</p>
+                <a href="{{ url_for('register') }}" class="btn primary-btn">Register Now</a>
+            </div>
+            <div class="hero-image">
+                <img src="{{ url_for('static', filename='images/ticket.svg') }}" alt="Digital Ticket">
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">📝</div>
+                <h3>Easy Registration</h3>
+                <p>Simple registration process with your basic details and photos.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎫</div>
+                <h3>Digital Tickets</h3>
+                <p>Get your digital ticket with QR code instantly after registration.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Quick Verification</h3>
+                <p>Fast and secure verification through QR code scanning.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Smart Ticket Conductor. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+

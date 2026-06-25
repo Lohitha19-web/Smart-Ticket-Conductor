@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan QR Code - Smart Ticket Conductor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Smart Ticket Conductor</h1>
+            <nav>
+                <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('admin_logout') }}">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="scan-section">
+            <h2>Scan QR Code</h2>
+            
+            <div class="scanner-container">
+                <div id="reader"></div>
+                <div class="manual-entry">
+                    <h3>Or Enter Ticket ID Manually</h3>
+                    <div class="form-group">
+                        <input type="text" id="ticket-id" placeholder="Enter Ticket ID">
+                        <button class="btn primary-btn" onclick="verifyTicket(document.getElementById('ticket-id').value)">Verify</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="scan-result" class="scan-result hidden">
+                <div class="result-header">
+                    <h3>Verification Result</h3>
+                    <button class="close-btn" onclick="closeResult()">×</button>
+                </div>
+                <div id="result-content"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Smart Ticket Conductor. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize QR scanner
+        function initScanner() {
+            const html5QrCode = new Html5Qrcode("reader");
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+            
+            html5QrCode.start(
+                { facingMode: "environment" },
+                config,
+                (decodedText) => {
+                    // Success callback
+                    html5QrCode.stop();
+                    verifyTicket(decodedText);
+                },
+                (errorMessage) => {
+                    // Error callback
+                    console.log(errorMessage);
+                }
+            ).catch((err) => {
+                console.error(`Unable to start scanning: ${err}`);
+            });
+        }
+        
+        // Verify ticket with backend
+        function verifyTicket(ticketId) {
+            if (!ticketId) return;
+            
+            fetch('/api/verify-ticket', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ ticket_id: ticketId }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resultElement = document.getElementById('result-content');
+                const scanResult = document.getElementById('scan-result');
+                
+                if (data.success) {
+                    resultElement.innerHTML = `
+                        <div class="success-result">
+                            <div class="result-icon">✅</div>
+                            <h4>Valid Ticket</h4>
+                            <div class="user-info">
+                                <img src="${data.user.photo_url}" alt="${data.user.name}" class="user-photo">
+                                <div class="user-details">
+                                    <p><strong>Name:</strong> ${data.user.name}</p>
+                                    <p><strong>Phone:</strong> ${data.user.phone}</p>
+                                    <p><strong>Aadhar:</strong> XXXX-XXXX-${data.user.aadhar_number.slice(-4)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultElement.innerHTML = `
+                        <div class="error-result">
+                            <div class="result-icon">❌</div>
+                            <h4>Invalid Ticket</h4>
+                            <p>${data.message}</p>
+                        </div>
+                    `;
+                }
+                
+                scanResult.classList.remove('hidden');
+            })
+            .catch(error => {
+                console.error('Error verifying ticket:', error);
+                const resultElement = document.getElementById('result-content');
+                const scanResult = document.getElementById('scan-result');
+                
+                resultElement.innerHTML = `
+                    <div class="error-result">
+                        <div class="result-icon">❌</div>
+                        <h4>Error</h4>
+                        <p>Failed to verify ticket. Please try again.</p>
+                    </div>
+                `;
+                
+                scanResult.classList.remove('hidden');
+            });
+        }
+        
+        // Close result panel and restart scanner
+        function closeResult() {
+            document.getElementById('scan-result').classList.add('hidden');
+            document.getElementById('ticket-id').value = '';
+            initScanner();
+        }
+        
+        // Initialize scanner on page load
+        document.addEventListener('DOMContentLoaded', initScanner);
+    </script>
+</body>
+</html>
+
